@@ -233,106 +233,109 @@ export default function Navbar() {
             exit={reduceMotion ? undefined : { opacity: 0 }}
           >
             <MotionAside
-              className="ml-auto flex h-full w-full max-w-sm flex-col bg-[linear-gradient(180deg,#fffaf4,#f7efe4)] px-5 pb-6 pt-5 shadow-[0_20px_60px_rgba(20,10,5,0.2)]"
+              className="ml-auto flex h-full w-full max-w-sm flex-col bg-[linear-gradient(180deg,#fffaf4,#f7efe4)] shadow-[0_20px_60px_rgba(20,10,5,0.2)]"
               initial={reduceMotion ? undefined : { x: "100%" }}
               animate={reduceMotion ? undefined : { x: 0 }}
               exit={reduceMotion ? undefined : { x: "100%" }}
               transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className="mb-8 flex items-center justify-between">
-                <div>
-                  <p className="text-[0.72rem] font-extrabold uppercase tracking-[0.28em] text-[var(--color-primary-deep)]">
-                    Menu
-                  </p>
-                  <h2 className="mt-2 text-2xl font-bold">Explore MGS</h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="icon-chip border border-[rgba(82,58,32,0.08)] bg-white"
-                  aria-label="Close navigation"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div className="surface-card surface-card-strong mb-8 p-5">
-                <div className="flex items-center gap-3">
-                  <div className="icon-chip h-11 w-11">
-                    <CalendarDays size={18} />
-                  </div>
+              <div className="flex flex-col h-full overflow-y-auto px-5 pb-6 pt-5 custom-scrollbar">
+                <div className="mb-8 flex items-center justify-between shrink-0">
                   <div>
-                    <p className="text-sm font-bold text-[var(--color-text)]">
-                      Admissions are open for 2026-27
+                    <p className="text-[0.72rem] font-extrabold uppercase tracking-[0.28em] text-[var(--color-primary-deep)]">
+                      Menu
                     </p>
-                    <p className="mt-1 text-sm">
-                      Schedule a visit and experience the campus in person.
-                    </p>
+                    <h2 className="mt-2 text-2xl font-bold">Explore MGS</h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="icon-chip border border-[rgba(82,58,32,0.08)] bg-white"
+                    aria-label="Close navigation"
+                  >
+                    <X size={18} />
+                  </button>
+                </div>
+
+                <div className="surface-card surface-card-strong mb-8 p-5 shrink-0">
+                  <div className="flex items-center gap-3">
+                    <div className="icon-chip h-11 w-11">
+                      <CalendarDays size={18} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-[var(--color-text)]">
+                        Admissions are open for 2026-27
+                      </p>
+                      <p className="mt-1 text-sm">
+                        Schedule a visit and experience the campus in person.
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <nav className="flex flex-1 flex-col gap-3">
-                {navLinks.map((link, index) => (
-                  <MotionDiv
-                    key={link.name}
-                    initial={reduceMotion ? undefined : { opacity: 0, x: 24 }}
-                    animate={reduceMotion ? undefined : { opacity: 1, x: 0 }}
-                    transition={{ delay: 0.04 * index, duration: 0.34 }}
-                  >
-                    <NavLink
-                      to={link.to}
-                      onClick={() => setIsOpen(false)}
-                      className={({ isActive }) =>
-                        `surface-card flex items-center justify-between gap-4 px-5 py-4 transition-all ${
-                          isActive
-                            ? "border-[rgba(255,122,24,0.34)] bg-white"
-                            : ""
-                        }`
-                      }
+                <nav className="flex flex-col gap-3">
+                  {navLinks.map((link, index) => (
+                    <MotionDiv
+                      key={link.name}
+                      initial={reduceMotion ? undefined : { opacity: 0, x: 24 }}
+                      animate={reduceMotion ? undefined : { opacity: 1, x: 0 }}
+                      transition={{ delay: 0.04 * index, duration: 0.34 }}
                     >
-                      {({ isActive }) => (
-                        <>
-                          <div>
-                            <p className="text-lg font-bold text-[var(--color-text)]">
-                              {link.name}
-                            </p>
-                            <p className="mt-1 text-sm">{link.detail}</p>
-                          </div>
-                          <span
-                            className={`rounded-full px-3 py-1 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] ${
-                              isActive
-                                ? "bg-[var(--color-primary)] text-white"
-                                : "bg-[rgba(255,255,255,0.66)] text-[var(--color-primary-deep)]"
-                            }`}
-                          >
-                            Go
-                          </span>
-                        </>
-                      )}
-                    </NavLink>
-                  </MotionDiv>
-                ))}
-              </nav>
+                      <NavLink
+                        to={link.to}
+                        onClick={() => setIsOpen(false)}
+                        className={({ isActive }) =>
+                          `surface-card flex items-center justify-between gap-4 px-5 py-4 transition-all ${
+                            isActive
+                              ? "border-[rgba(255,122,24,0.34)] bg-white"
+                              : ""
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <div>
+                              <p className="text-lg font-bold text-[var(--color-text)]">
+                                {link.name}
+                              </p>
+                              <p className="mt-1 text-sm">{link.detail}</p>
+                            </div>
+                            <span
+                              className={`rounded-full px-3 py-1 text-[0.7rem] font-extrabold uppercase tracking-[0.2em] ${
+                                isActive
+                                  ? "bg-[var(--color-primary)] text-white"
+                                  : "bg-[rgba(255,255,255,0.66)] text-[var(--color-primary-deep)]"
+                              }`}
+                            >
+                              Go
+                            </span>
+                          </>
+                        )}
+                      </NavLink>
+                    </MotionDiv>
+                  ))}
+                </nav>
 
-              <div className="mt-8 space-y-4 rounded-[1.5rem] bg-[var(--color-text)] px-5 py-5 text-white shadow-[0_18px_36px_rgba(25,14,8,0.18)]">
-                <div className="flex items-center gap-3 text-sm font-semibold text-white/88">
-                  <MapPin size={16} />
-                  Knowledge Park III, New Delhi
+                <div className="mt-8 space-y-4 rounded-[1.5rem] bg-[var(--color-text)] px-5 py-5 text-white shadow-[0_18px_36px_rgba(25,14,8,0.18)] shrink-0">
+                  <div className="flex items-center gap-3 text-sm font-semibold text-white/88">
+                    <MapPin size={16} />
+                    Knowledge Park III, New Delhi
+                  </div>
+                  <div className="flex items-center gap-3 text-sm font-semibold text-white/88">
+                    <Phone size={16} />
+                    +91 98765 43210
+                  </div>
+                  <Link
+                    to="/Contact"
+                    onClick={() => setIsOpen(false)}
+                    className="btn-primary mt-3 w-full"
+                  >
+                    Get In Touch
+                    <ArrowRight size={18} className="relative z-10" />
+                  </Link>
                 </div>
-                <div className="flex items-center gap-3 text-sm font-semibold text-white/88">
-                  <Phone size={16} />
-                  +91 98765 43210
-                </div>
-                <Link
-                  to="/Contact"
-                  onClick={() => setIsOpen(false)}
-                  className="btn-primary mt-3 w-full"
-                >
-                  Get In Touch
-                  <ArrowRight size={18} className="relative z-10" />
-                </Link>
               </div>
+              {/* Scrollable Container End */}
             </MotionAside>
           </MotionDiv>
         ) : null}
