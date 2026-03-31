@@ -15,6 +15,8 @@ import { Link } from "react-router-dom";
 import { Reveal, Stagger } from "../components/Motion";
 import SectionIntro from "../components/SectionIntro";
 import { fadeUp, motion, useReducedMotion } from "../components/motionTokens";
+import { useState, useEffect } from "react";
+import axios from "axios";
 
 const pathways = [
   {
@@ -45,7 +47,7 @@ const pathways = [
 
 const valueLoop = ["Truth", "Creativity", "Discipline", "Service", "Confidence", "Compassion"];
 
-const events = [
+const initialEvents = [
   {
     title: "Srijan Cultural Fest",
     time: "09:00 AM - 05:00 PM",
@@ -66,17 +68,61 @@ const MotionArticle = motion.article;
 const MotionDiv = motion.div;
 
 export default function Home() {
+  const [heroContent, setHeroContent] = useState({
+    title: "A future-ready campus built on character, curiosity, and courage.",
+    description: "Guided by Mahatma Gandhi's ideals, we blend purposeful academics, vibrant co-curricular life, and a warm community culture to shape students who lead with integrity."
+  });
+  
+  const [counters, setCounters] = useState([
+    { value: "50+", label: "Years of legacy" },
+    { value: "10k+", label: "Alumni network" },
+    { value: "100%", label: "Holistic focus" }
+  ]);
+
+  const [dynamicEvents, setDynamicEvents] = useState(initialEvents);
+
+  useEffect(() => {
+    const fetchDynamicData = async () => {
+      try {
+        const [contentRes, metricsRes, noticesRes] = await Promise.all([
+          axios.get('http://localhost:5000/api/content/pages/home'),
+          axios.get('http://localhost:5000/api/content/counters'),
+          axios.get('http://localhost:5000/api/notices')
+        ]);
+        
+        const hero = contentRes.data.find(c => c.section === 'hero');
+        if (hero) {
+          setHeroContent({ 
+            title: hero.title || heroContent.title, 
+            description: hero.description || heroContent.description 
+          });
+        }
+        
+        if (metricsRes.data.length > 0) setCounters(metricsRes.data);
+        
+        if (noticesRes.data.length > 0) {
+           // map notices to events format
+           setDynamicEvents(noticesRes.data.slice(0, 2).map((n, i) => ({
+             title: n.title,
+             time: new Date(n.date).toLocaleDateString(),
+             place: 'Campus',
+             description: n.content,
+             accent: i === 0 ? "text-[var(--color-tertiary)]" : "text-[var(--color-secondary)]"
+           })));
+        }
+      } catch (err) {
+        console.error("Error fetching homepage data:", err);
+      }
+    };
+    fetchDynamicData();
+  }, []);
+
   const reduceMotion = useReducedMotion();
   const cardHover = reduceMotion
     ? {}
     : {
-        whileHover: {
-          y: -10,
-          scale: 1.01,
-        },
-        whileTap: {
-          scale: 0.99,
-        },
+        whileHover: { y: -10, scale: 1.01 },
+        whileTap: { scale: 0.99 },
       };
 
   return (
@@ -90,11 +136,10 @@ export default function Home() {
                 Modern vibrant learning
               </span>
               <h1 className="display-title max-w-5xl">
-                A future-ready campus built on <span className="text-gradient">character, curiosity, and courage.</span>
+                {heroContent.title}
               </h1>
               <p className="section-copy text-[1.05rem]">
-                Guided by Mahatma Gandhi&apos;s ideals, we blend purposeful academics, vibrant co-curricular life, and a warm
-                community culture to shape students who lead with integrity.
+                {heroContent.description}
               </p>
             </div>
 
@@ -109,11 +154,7 @@ export default function Home() {
             </div>
 
             <Stagger className="grid gap-4 sm:grid-cols-3" stagger={0.08}>
-              {[
-                { value: "50+", label: "Years of legacy" },
-                { value: "10k+", label: "Alumni network" },
-                { value: "100%", label: "Holistic focus" },
-              ].map((item) => (
+              {counters.map((item) => (
                 <MotionDiv key={item.label} variants={fadeUp()} className="metric-card">
                   <strong>{item.value}</strong>
                   <span>{item.label}</span>
@@ -339,7 +380,7 @@ export default function Home() {
           </Reveal>
 
           <Stagger className="grid gap-6">
-            {events.map((event) => (
+            {dynamicEvents.map((event) => (
               <MotionArticle
                 key={event.title}
                 variants={fadeUp()}
@@ -350,7 +391,7 @@ export default function Home() {
                   <div className="icon-chip">
                     <Calendar size={22} />
                   </div>
-                  <p className={`text-sm font-bold uppercase tracking-[0.2em] ${event.accent}`}>Upcoming</p>
+                  <p className={`text-sm font-bold uppercase tracking-[0.2em] ${event.accent || 'text-[var(--color-tertiary)]'}`}>Notice</p>
                 </div>
                 <h3 className="mt-5 text-2xl font-bold">{event.title}</h3>
                 <p className="mt-4 text-sm leading-7">{event.description}</p>
@@ -359,13 +400,15 @@ export default function Home() {
                     <Calendar size={16} className="text-[var(--color-primary)]" />
                     {event.time}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <MapPin size={16} className="text-[var(--color-primary)]" />
-                    {event.place}
-                  </div>
+                  {event.place && (
+                    <div className="flex items-center gap-2">
+                      <MapPin size={16} className="text-[var(--color-primary)]" />
+                      {event.place}
+                    </div>
+                  )}
                 </div>
                 <button type="button" className="btn-secondary mt-8 w-full justify-center">
-                  Reserve your seat
+                  Read More
                 </button>
               </MotionArticle>
             ))}

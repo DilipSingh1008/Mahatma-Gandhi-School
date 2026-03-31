@@ -2,43 +2,65 @@ import { Clock, Facebook, Instagram, Linkedin, Mail, MapPin, Phone, Send, Sparkl
 import { Reveal, Stagger } from "../components/Motion";
 import SectionIntro from "../components/SectionIntro";
 import { fadeUp, motion, useReducedMotion } from "../components/motionTokens";
-
-const contactCards = [
-  {
-    title: "Visit Us",
-    description: "Mahatma Gandhi School Campus, Knowledge Park III, New Delhi - 110001",
-    icon: MapPin,
-  },
-  {
-    title: "Call and Mail",
-    description: "+91 98765 43210\nadmissions@mgschool.edu.in",
-    icon: Phone,
-  },
-  {
-    title: "Office Hours",
-    description: "Mon - Sat: 08:30 AM - 04:00 PM\nClosed on Sundays and public holidays",
-    icon: Clock,
-  },
-];
-
-const socials = [
-  { label: "Facebook", icon: Facebook, href: "#" },
-  { label: "Instagram", icon: Instagram, href: "#" },
-  { label: "LinkedIn", icon: Linkedin, href: "#" },
-  { label: "YouTube", icon: Youtube, href: "#" },
-];
+import { useState, useEffect } from "react";
+import axios from "axios";
 
 const MotionAnchor = motion.a;
 const MotionArticle = motion.article;
 
 export default function Contact() {
+  const [settings, setSettings] = useState({
+    email: "admissions@mgschool.edu.in",
+    phone: "+91 98765 43210",
+    address: "Mahatma Gandhi School Campus, Knowledge Park III, New Delhi - 110001",
+    facebookUrl: "#",
+    instagramUrl: "#"
+  });
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/settings");
+        if (Object.keys(res.data).length > 0) {
+          setSettings(prev => ({ ...prev, ...res.data }));
+        }
+      } catch (err) {
+        console.error("Error fetching settings:", err);
+      }
+    };
+    fetchSettings();
+  }, []);
+
+  const contactCards = [
+    {
+      title: "Visit Us",
+      description: settings.address,
+      icon: MapPin,
+    },
+    {
+      title: "Call and Mail",
+      description: `${settings.phone}\n${settings.email}`,
+      icon: Phone,
+    },
+    {
+      title: "Office Hours",
+      description: "Mon - Sat: 08:30 AM - 04:00 PM\nClosed on Sundays and public holidays",
+      icon: Clock,
+    },
+  ];
+
+  const socials = [
+    { label: "Facebook", icon: Facebook, href: settings.facebookUrl || "#" },
+    { label: "Instagram", icon: Instagram, href: settings.instagramUrl || "#" },
+    { label: "LinkedIn", icon: Linkedin, href: "#" },
+    { label: "YouTube", icon: Youtube, href: "#" },
+  ];
+
   const reduceMotion = useReducedMotion();
   const cardHover = reduceMotion
     ? {}
     : {
-        whileHover: {
-          y: -8,
-        },
+        whileHover: { y: -8 },
       };
 
   return (

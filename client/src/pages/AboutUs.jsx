@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Reveal, Stagger } from "../components/Motion";
 import SectionIntro from "../components/SectionIntro";
 import { fadeUp, motion, useReducedMotion } from "../components/motionTokens";
+import { useState, useEffect } from "react";
+import axios from "axios";
 
 const purposeCards = [
   {
@@ -25,7 +27,7 @@ const purposeCards = [
   },
 ];
 
-const faculty = [
+const initialFaculty = [
   {
     name: "Dr. Aruna Singh",
     role: "Head of Academics",
@@ -40,26 +42,36 @@ const faculty = [
       "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80",
     bio: "Focuses on wellbeing, student voice, and balancing rigour with confidence-building experiences.",
   },
-  {
-    name: "Ms. Sarah Benjamin",
-    role: "Senior Coordinator",
-    image:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80",
-    bio: "Brings an international perspective to collaboration, communication, and growth opportunities.",
-  },
-  {
-    name: "Mr. Vikram Rathore",
-    role: "Chief Proctor",
-    image:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80",
-    bio: "Anchors the school in discipline, dignity, and the warmth of a values-first environment.",
-  },
 ];
 
 const MotionArticle = motion.article;
 const MotionDiv = motion.div;
 
 export default function AboutUs() {
+  const [faculty, setFaculty] = useState(initialFaculty);
+
+  useEffect(() => {
+    const fetchTeachers = async () => {
+      try {
+        const res = await axios.get("http://localhost:5000/api/teachers");
+        if (res.data && res.data.length > 0) {
+          // Map backend teacher schema to local UI format
+          const mappedTeachers = res.data.map(t => ({
+            name: `${t.firstName} ${t.lastName}`,
+            role: t.subject || "Teacher",
+            image: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80", // placeholder as image isn't in backend Teacher model yet
+            bio: `${t.experience} years of experience. ${t.qualifications.join(', ')}`,
+            email: t.email
+          }));
+          setFaculty(mappedTeachers);
+        }
+      } catch (err) {
+        console.error("Error fetching teachers:", err);
+      }
+    };
+    fetchTeachers();
+  }, []);
+
   const reduceMotion = useReducedMotion();
   const cardHover = reduceMotion
     ? {}
@@ -283,9 +295,9 @@ export default function AboutUs() {
                 <h3 className="mt-3 text-2xl font-bold">{member.name}</h3>
                 <p className="mt-4 text-sm leading-7">{member.bio}</p>
                 <div className="mt-6 flex gap-3">
-                  <button type="button" className="icon-chip h-11 w-11">
+                  <a href={`mailto:${member.email || ''}`} className="icon-chip h-11 w-11 flex items-center justify-center">
                     <Mail size={16} />
-                  </button>
+                  </a>
                   <button type="button" className="icon-chip h-11 w-11">
                     <Linkedin size={16} />
                   </button>
